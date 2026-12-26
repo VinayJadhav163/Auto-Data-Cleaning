@@ -1,6 +1,6 @@
 # 🧹 Auto Data Cleaning Tool
 
-> **MSc Data Science Project** — Automated data quality detection and cleaning pipeline with an interactive Streamlit UI.
+> **MCA Project** — Automated data quality detection and cleaning pipeline with an interactive Streamlit UI.
 
 ---
 

@@ -10,9 +10,9 @@ import numpy as np
 from typing import List, Tuple
 from dataclasses import dataclass
 
-from missing_handler import auto_fill_missing, apply_missing_strategy
-from outlier_detector import auto_handle_outliers, handle_outliers
-from suggestion_engine import Suggestion
+from .missing_handler import auto_fill_missing, apply_missing_strategy
+from .outlier_detector import auto_handle_outliers, handle_outliers
+from .suggestion_engine import Suggestion
 
 
 # ---------------------------------------------------------------------------

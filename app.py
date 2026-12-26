@@ -2,13 +2,15 @@
 app.py
 ------
 Auto Data Cleaning Tool — Streamlit UI
-MSc Data Science | Redesigned with vibrant, clear, beautiful UI
+MCA | Redesigned with vibrant, clear, beautiful UI
 """
 
 import sys
 import os
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "src"))
+_PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
+if _PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, _PROJECT_ROOT)
 
 import io
 import streamlit as st
@@ -17,11 +19,11 @@ import numpy as np
 import plotly.express as px
 import plotly.graph_objects as go
 
-from data_loader import load_file, get_dataset_overview, get_summary_statistics
-from missing_handler import get_missing_report, has_missing
-from outlier_detector import get_outlier_report
-from suggestion_engine import generate_suggestions, SEVERITY_EMOJI
-from cleaner import auto_clean, apply_suggestions
+from src.data_loader import load_file, get_dataset_overview, get_summary_statistics
+from src.missing_handler import get_missing_report, has_missing
+from src.outlier_detector import get_outlier_report
+from src.suggestion_engine import generate_suggestions, SEVERITY_EMOJI
+from src.cleaner import auto_clean, apply_suggestions
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Page config
@@ -80,12 +82,33 @@ html, body, [class*="css"] {
 }
 
 /* ═══════════════════════════════════════
+   MAIN CONTAINER SPACING
+═══════════════════════════════════════ */
+.block-container,
+[data-testid="stAppViewBlockContainer"] {
+    padding-top: 1.5rem !important;
+    padding-bottom: 2rem !important;
+}
+
+/* ═══════════════════════════════════════
    SIDEBAR
 ═══════════════════════════════════════ */
 [data-testid="stSidebar"] {
     background: linear-gradient(160deg, var(--teal) 0%, #0D5E6E 60%, #093F4D 100%) !important;
     border-right: none !important;
     box-shadow: 4px 0 20px rgba(11,85,99,0.25);
+}
+
+[data-testid="stSidebarContent"] {
+    padding-top: 0 !important;
+}
+
+[data-testid="stSidebarUserContent"] {
+    padding: 1rem 1.25rem 1.5rem 1.25rem !important;
+}
+
+[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {
+    gap: 0.75rem !important;
 }
 
 [data-testid="stSidebar"] * {
@@ -96,7 +119,7 @@ html, body, [class*="css"] {
 [data-testid="stSidebar"] .stMarkdown li,
 [data-testid="stSidebar"] label {
     color: #E8F4F7 !important;
-    font-size: 14px;
+    font-size: 13.5px;
 }
 
 [data-testid="stSidebar"] h1,
@@ -104,25 +127,122 @@ html, body, [class*="css"] {
 [data-testid="stSidebar"] h3 {
     color: #FFFFFF !important;
     font-family: 'Fraunces', serif !important;
-}
-
-[data-testid="stSidebar"] .stSelectbox > div > div,
-[data-testid="stSidebar"] .stSlider > div {
-    background: rgba(255,255,255,0.12) !important;
-    border: 1px solid rgba(255,255,255,0.25) !important;
-    border-radius: 10px;
-    color: white !important;
+    margin: 2px 0 6px 0 !important;
+    padding: 0 !important;
+    line-height: 1.25 !important;
 }
 
 [data-testid="stSidebar"] .stSelectbox label,
 [data-testid="stSidebar"] .stSlider label {
-    color: #C8E8EF !important;
-    font-weight: 500;
-    font-size: 13px;
+    color: #D2EDF3 !important;
+    font-weight: 600 !important;
+    font-size: 13px !important;
+    letter-spacing: 0.2px;
+    margin-bottom: 6px !important;
+}
+
+/* Selectbox controls */
+[data-testid="stSidebar"] .stSelectbox > div > div {
+    background: rgba(255,255,255,0.11) !important;
+    border: 1px solid rgba(255,255,255,0.24) !important;
+    border-radius: 10px !important;
+    color: #FFFFFF !important;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+[data-testid="stSidebar"] .stSelectbox > div > div:hover {
+    background: rgba(255,255,255,0.17) !important;
+    border-color: rgba(255,255,255,0.45) !important;
+}
+
+[data-testid="stSidebar"] .stSelectbox [data-baseweb="select"] svg {
+    fill: #E8F4F7 !important;
+}
+
+/* Clean sliders (no cramped bordered box) */
+[data-testid="stSidebar"] .stSlider > div {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+}
+
+[data-testid="stSidebar"] [data-baseweb="slider"] {
+    padding: 28px 4px 2px 4px !important;
+}
+
+[data-testid="stSidebar"] [data-testid="stThumbValue"] {
+    color: #FFFFFF !important;
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+    font-family: 'DM Sans', sans-serif !important;
+}
+
+[data-testid="stSidebar"] [data-testid="stTickBarMin"],
+[data-testid="stSidebar"] [data-testid="stTickBarMax"] {
+    color: #B4DAE2 !important;
+    font-size: 11.5px !important;
+    font-weight: 500 !important;
+}
+
+[data-testid="stSidebar"] div[role="slider"] {
+    background-color: var(--coral) !important;
+    border: 2px solid #FFFFFF !important;
+    width: 16px !important;
+    height: 16px !important;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.28) !important;
+}
+
+/* Help tooltip (?) icons */
+[data-testid="stSidebar"] [data-testid="stTooltipIcon"] svg,
+[data-testid="stSidebar"] [data-testid="stTooltipHoverTarget"] svg {
+    stroke: #B8DEE6 !important;
+    color: #B8DEE6 !important;
+}
+
+[data-testid="stSidebar"] [data-testid="stTooltipIcon"] svg:hover,
+[data-testid="stSidebar"] [data-testid="stTooltipHoverTarget"] svg:hover {
+    stroke: #FFFFFF !important;
+    color: #FFFFFF !important;
+}
+
+/* Sidebar Quick Guide expander */
+[data-testid="stSidebar"] [data-testid="stExpander"] {
+    background: rgba(255,255,255,0.08) !important;
+    border: 1px solid rgba(255,255,255,0.22) !important;
+    border-radius: 12px !important;
+    box-shadow: none !important;
+    margin-bottom: 0 !important;
+}
+
+[data-testid="stSidebar"] [data-testid="stExpander"] details {
+    border: none !important;
+}
+
+[data-testid="stSidebar"] [data-testid="stExpander"] summary {
+    padding: 10px 14px !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    color: #FFFFFF !important;
+}
+
+[data-testid="stSidebar"] [data-testid="stExpander"] summary:hover {
+    background: rgba(255,255,255,0.14) !important;
+    border-radius: 11px !important;
+}
+
+[data-testid="stSidebar"] [data-testid="stExpander"] summary svg {
+    fill: #E8F4F7 !important;
+    stroke: #E8F4F7 !important;
+}
+
+[data-testid="stSidebar"] [data-testid="stExpanderDetails"] {
+    padding: 0 14px 12px 14px !important;
 }
 
 [data-testid="stSidebar"] hr {
-    border-color: rgba(255,255,255,0.2) !important;
+    border-color: rgba(255,255,255,0.18) !important;
+    margin: 6px 0 !important;
 }
 
 /*File uploader in sidebar */
@@ -130,7 +250,7 @@ html, body, [class*="css"] {
     background: rgba(255,255,255,0.10) !important;
     border: 2px dashed rgba(255,255,255,0.40) !important;
     border-radius: 12px;
-    padding: 12px;
+    padding: 8px;
 }
 
 [data-testid="stSidebar"] [data-testid="stFileUploader"] * {
@@ -413,7 +533,13 @@ hr {
 /* ═══════════════════════════════════════
    HIDE STREAMLIT CHROME
 ═══════════════════════════════════════ */
-#MainMenu, footer, header { visibility: hidden; }
+#MainMenu, footer { visibility: hidden; }
+header[data-testid="stHeader"] {
+    background: transparent !important;
+    height: 0 !important;
+    min-height: 0 !important;
+}
+[data-testid="stToolbar"] { visibility: hidden; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -455,15 +581,15 @@ _init()
 # ─────────────────────────────────────────────────────────────────────────────
 with st.sidebar:
     st.markdown("""
-    <div style='text-align:center; padding: 8px 0 20px 0;'>
-        <div style='font-size:52px; line-height:1;'>✨</div>
-        <div style='font-family:"Fraunces",serif; font-size:22px; font-weight:900;
-                    color:#FFFFFF; margin-top:10px; letter-spacing:-0.5px;'>
+    <div style='text-align:center; padding: 0 0 6px 0;'>
+        <div style='font-size:40px; line-height:1;'>✨</div>
+        <div style='font-family:"Fraunces",serif; font-size:21px; font-weight:900;
+                    color:#FFFFFF; margin-top:6px; letter-spacing:-0.5px;'>
             DataClean Pro
         </div>
-        <div style='font-size:12px; color:#A8D8E0; margin-top:4px; font-weight:500;
+        <div style='font-size:11px; color:#A8D8E0; margin-top:2px; font-weight:500;
                     text-transform:uppercase; letter-spacing:1.5px;'>
-            MSc Data Science
+            MCA
         </div>
     </div>
     """, unsafe_allow_html=True)
@@ -540,14 +666,14 @@ if uploaded and uploaded.name != st.session_state.get("filename"):
 # ─────────────────────────────────────────────────────────────────────────────
 if st.session_state.df_raw is None:
     st.markdown("""
-    <div style='text-align:center; padding:80px 20px 50px;'>
-        <div style='font-size:80px;'>🧹</div>
-        <h1 style='font-family:"Fraunces",serif; font-size:3.2rem;
-                   color:#0B5563; margin:16px 0 12px; letter-spacing:-1px;'>
+    <div style='text-align:center; padding:24px 20px 28px;'>
+        <div style='font-size:64px; line-height:1.1;'>🧹</div>
+        <h1 style='font-family:"Fraunces",serif; font-size:2.9rem;
+                   color:#0B5563; margin:10px 0 10px; letter-spacing:-1px;'>
             Auto Data Cleaning Tool
         </h1>
-        <p style='font-size:18px; color:#3D3D5C; max-width:580px;
-                  margin:0 auto 40px; line-height:1.7;'>
+        <p style='font-size:17px; color:#3D3D5C; max-width:580px;
+                  margin:0 auto 8px; line-height:1.6;'>
             Upload your CSV or Excel dataset. We'll detect missing values,
             outliers &amp; quality issues — then clean everything with <strong>one click</strong>.
         </p>
@@ -565,10 +691,10 @@ if st.session_state.df_raw is None:
         with col:
             st.markdown(f"""
             <div style='background:{bg}; border:2px solid {accent}33;
-                        border-radius:20px; padding:28px 20px; text-align:center;
-                        box-shadow:0 4px 20px {accent}18; height:180px;
+                        border-radius:20px; padding:24px 18px; text-align:center;
+                        box-shadow:0 4px 20px {accent}18; min-height:175px;
                         display:flex; flex-direction:column; justify-content:center;'>
-                <div style='font-size:38px; margin-bottom:10px;'>{icon}</div>
+                <div style='font-size:36px; margin-bottom:10px;'>{icon}</div>
                 <div style='font-family:"Fraunces",serif; font-size:16px;
                             font-weight:700; color:{accent}; margin-bottom:6px;'>{title}</div>
                 <div style='font-size:13px; color:#3D3D5C; line-height:1.5;'>{desc}</div>
